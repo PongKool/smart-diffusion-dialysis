@@ -2,24 +2,34 @@ name: Streamlit Keep Alive
 
 on:
   schedule:
-    - cron: '0 */8 * * *' # Runs every 8 hours
+    # Runs every 8 hours to keep the Streamlit app awake
+    - cron: '0 */8 * * *'
   workflow_dispatch:
+
+# Required so the workflow can push the keep-alive commit back to the repo
+permissions:
+  contents: write
 
 jobs:
   keep-alive:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-          
-      - name: Install dependencies
+      - name: Ping Streamlit App
         run: |
-          pip install playwright
-          playwright install chromium
-          
-      - name: Run Wake-up Script
-        run: python wake_apps.py
+          curl -s -L -o /dev/null -w "%{http_code}\n" https://smart-diffusion-dialysis.streamlit.app/
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update timestamp to reset 60-day inactivity timer
+        run: |
+          # Only commit once a month (on the 1st of the month during the 00:00 UTC run)
+          # Or remove the 'if' condition if you don't mind daily/periodic commits
+          if [ "$(date -u +%d)" = "01" ]; then
+            date -u > .keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .keepalive
+            git commit -m "chore: reset 60-day GitHub Actions inactivity timer" || exit 0
+            git push
+          fi
