@@ -6,7 +6,6 @@ on:
     - cron: '0 */8 * * *'
   workflow_dispatch:
 
-# Required so the workflow can push the keep-alive commit back to the repo
 permissions:
   contents: write
 
@@ -14,17 +13,29 @@ jobs:
   keep-alive:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Streamlit App
+      - name: Wake / Ping Streamlit App
         run: |
-          curl -s -L -o /dev/null -w "%{http_code}\n" https://smart-diffusion-dialysis.streamlit.app/
+          pip install playwright
+          playwright install chromium
+          python -c "
+          from playwright.sync_api import sync_playwright
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://smart-diffusion-dialysis.streamlit.app/', wait_until='networkidle', timeout=60000)
+              wake_btn = page.get_by_role('button', name='Yes, get this app back up!')
+              if wake_btn.is_visible():
+                  wake_btn.click()
+                  page.wait_for_timeout(15000)
+              browser.close()
+          "
 
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Update timestamp to reset 60-day inactivity timer
         run: |
-          # Only commit once a month (on the 1st of the month during the 00:00 UTC run)
-          # Or remove the 'if' condition if you don't mind daily/periodic commits
           if [ "$(date -u +%d)" = "01" ]; then
             date -u > .keepalive
             git config user.name "github-actions[bot]"
