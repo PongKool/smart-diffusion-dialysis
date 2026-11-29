@@ -24,10 +24,16 @@ jobs:
               browser = p.chromium.launch()
               page = browser.new_page()
               page.goto('https://smart-diffusion-dialysis.streamlit.app/', wait_until='networkidle', timeout=60000)
+              print('Page title:', page.title())
               wake_btn = page.get_by_role('button', name='Yes, get this app back up!')
               if wake_btn.is_visible():
+                  print('App was asleep. Clicking wake button...')
                   wake_btn.click()
-                  page.wait_for_timeout(15000)
+                  wake_btn.wait_for(state='hidden', timeout=45000)
+                  page.wait_for_timeout(5000)
+                  print('App is now awake!')
+              else:
+                  print('App is already awake.')
               browser.close()
           "
 
