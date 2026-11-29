@@ -26,6 +26,6 @@ This project provides a complete pipeline from synthetic data generation to mach
     * `days_to_cleaning_model.pkl`: Predicts how many days are left before a cleaning cycle is necessary.
 * **`sensors.csv`**: The raw sensor log file.
 * **`diffusion_dialysis_input_data.csv`** & **`diffusion_dialysis_input_data2.csv`**: Standardized datasets used as primary inputs for model training.
-* **`.github/workflows`**: Automation scripts and GitHub Actions to keep the Streamlit Cloud application awake and running.
+* **`.github/workflows/keep_streamlit_alive.yml`**: Automation scripts and GitHub Actions to keep the Streamlit Cloud application awake and running.
 * **`.devcontainer/`**: Configuration for standardizing the development environment.
 * **`requirements.txt`**: Python dependencies required to run the project.
